@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BookHub | Panel administrativo</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="admin.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js" defer></script>
+  <script src="validacion.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body class="dashboard">
+  <a class="skip-link" href="#contenido-admin">Saltar al contenido</a>
+
+  <header class="topbar">
+    <button class="menu-toggle" id="menu-toggle" type="button"
+            aria-expanded="false" aria-controls="sidebar" aria-label="Abrir menú">
+      <span data-icono aria-hidden="true">☰</span>
+    </button>
+    <p class="topbar-logo">BookHub Admin</p>
+  </header>
+
+  <aside class="sidebar" id="sidebar" aria-label="Menú del panel">
+    <a class="logo" href="admin.html" aria-label="BookHub, panel administrativo">Book<span>Hub</span></a>
+    <nav aria-label="Navegación del panel">
+      <ul class="sidebar-menu">
+        <li><a href="#resumen" class="is-active">Resumen</a></li>
+        <li><a href="#catalogo">Catálogo</a></li>
+        <li><a href="#inventario">Inventario</a></li>
+        <li><a href="#grafico">Gráfico</a></li>
+        <li><a href="index.html">Ver landing</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <main class="content" id="contenido-admin">
+    <section id="resumen" aria-labelledby="titulo-panel">
+      <div class="page-header">
+        <div>
+          <h1 id="titulo-panel">Panel administrativo</h1>
+          <p class="section-intro">Bienvenido. Aquí revisas el estado del catálogo y del inventario.</p>
+        </div>
+        <div class="acciones-rapidas">
+          <button class="btn btn-primary" type="button" data-accion="agregar">Agregar libro</button>
+          <a class="btn btn-secondary" href="index.html">Ver landing</a>
+        </div>
+      </div>
+
+      <p class="mensaje-estado" id="mensaje-estado" role="status" aria-live="polite"></p>
+
+      <ul class="kpi-grid">
+        <li class="kpi-card">
+          <span class="kpi-icono" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </span>
+          <h2 class="kpi-titulo">Libros registrados</h2>
+          <p class="kpi-valor" id="kpi-registrados">0</p>
+          <p class="kpi-desc">Títulos activos en el catálogo.</p>
+        </li>
+        <li class="kpi-card kpi-card--alerta">
+          <span class="kpi-icono" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </span>
+          <h2 class="kpi-titulo">Inventario bajo</h2>
+          <p class="kpi-valor" id="kpi-bajo">0</p>
+          <p class="kpi-desc">Títulos con existencia igual o inferior al mínimo (incluye agotados).</p>
+        </li>
+        <li class="kpi-card">
+          <span class="kpi-icono" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </span>
+          <h2 class="kpi-titulo">Valor del inventario</h2>
+          <p class="kpi-valor" id="kpi-valor">$0</p>
+          <p class="kpi-desc">Suma de precio por cantidad disponible (COP).</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="panel" id="catalogo" aria-labelledby="titulo-catalogo">
+      <div class="panel-header">
+        <h2 id="titulo-catalogo">Catálogo de libros</h2>
+        <button class="btn btn-primary btn-small" type="button" data-accion="agregar">Agregar libro</button>
+      </div>
+
+      <form class="filtros" id="filtros" role="search" aria-label="Buscar y filtrar libros">
+        <div class="campo campo--buscar">
+          <label for="buscar">Buscar</label>
+          <input type="search" id="buscar" placeholder="Título, autor, editorial o ISBN" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="filtro-categoria">Categoría</label>
+          <select id="filtro-categoria"><option value="">Todas</option></select>
+        </div>
+        <div class="campo">
+          <label for="filtro-editorial">Editorial</label>
+          <select id="filtro-editorial"><option value="">Todas</option></select>
+        </div>
+        <div class="campo">
+          <label for="filtro-estado">Estado</label>
+          <select id="filtro-estado">
+            <option value="">Todos</option>
+            <option value="Disponible">Disponible</option>
+            <option value="Stock bajo">Stock bajo</option>
+            <option value="Agotado">Agotado</option>
+          </select>
+        </div>
+        <button class="btn btn-secondary" type="button" id="btn-limpiar">Limpiar filtros</button>
+      </form>
+
+      <p class="contador" id="contador" aria-live="polite"></p>
+      <ul class="libros-grid" id="lista-libros"></ul>
+      <p class="vacio" id="estado-vacio" hidden>No se encontraron libros con esos criterios.</p>
+    </section>
+
+    <section class="panel" id="tabla-libros" aria-labelledby="titulo-tabla">
+      <h2 id="titulo-tabla">Resumen en tabla</h2>
+      <div class="table-wrap" role="region" aria-label="Tabla de libros, desplazable horizontalmente" tabindex="0">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th scope="col">Código</th>
+              <th scope="col">Libro</th>
+              <th scope="col">Categoría</th>
+              <th scope="col">Precio COP</th>
+              <th scope="col">Stock</th>
+              <th scope="col">Autor</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="inventario" aria-labelledby="titulo-inventario">
+      <h2 id="titulo-inventario">Alertas de inventario</h2>
+      <ul class="alertas" id="lista-alertas"></ul>
+    </section>
+
+    <section class="panel" id="grafico" aria-labelledby="titulo-grafico">
+      <h2 id="titulo-grafico">Libros por categoría</h2>
+      <div class="grafico-wrap">
+        <canvas id="grafico-categorias" role="img" aria-label="Gráfico de barras con la cantidad de libros por categoría"></canvas>
+      </div>
+      <p class="vacio" id="grafico-aviso" hidden>No se pudo cargar Chart.js. Revisa tu conexión a internet.</p>
+    </section>
+
+    <p><button class="btn btn-secondary btn-small" type="button" id="btn-restablecer">Restablecer datos de ejemplo</button></p>
+  </main>
+
+  <dialog id="modal-libro" aria-labelledby="modal-titulo">
+    <form id="form-libro" novalidate>
+      <h2 id="modal-titulo">Agregar libro</h2>
+      <p class="error-msg" id="form-errores" role="alert"></p>
+
+      <div class="form-grid">
+        <div class="campo">
+          <label for="f-codigo">Código</label>
+          <input id="f-codigo" name="codigo" type="text" placeholder="LIB036" aria-describedby="e-codigo">
+          <p class="error-msg" id="e-codigo" data-error-for="codigo"></p>
+        </div>
+        <div class="campo">
+          <label for="f-categoria">Categoría</label>
+          <select id="f-categoria" name="categoria" aria-describedby="e-categoria"></select>
+          <p class="error-msg" id="e-categoria" data-error-for="categoria"></p>
+        </div>
+        <div class="campo campo--completo">
+          <label for="f-titulo">Título</label>
+          <input id="f-titulo" name="titulo" type="text" aria-describedby="e-titulo">
+          <p class="error-msg" id="e-titulo" data-error-for="titulo"></p>
+        </div>
+        <div class="campo">
+          <label for="f-autor">Autor</label>
+          <input id="f-autor" name="autor" type="text" aria-describedby="e-autor">
+          <p class="error-msg" id="e-autor" data-error-for="autor"></p>
+        </div>
+        <div class="campo">
+          <label for="f-editorial">Editorial</label>
+          <input id="f-editorial" name="editorial" type="text" aria-describedby="e-editorial">
+          <p class="error-msg" id="e-editorial" data-error-for="editorial"></p>
+        </div>
+        <div class="campo">
+          <label for="f-precio">Precio (COP)</label>
+          <input id="f-precio" name="precio" type="number" min="1" step="1" aria-describedby="e-precio">
+          <p class="error-msg" id="e-precio" data-error-for="precio"></p>
+        </div>
+        <div class="campo">
+          <label for="f-stock">Stock</label>
+          <input id="f-stock" name="stock" type="number" min="0" step="1" aria-describedby="e-stock">
+          <p class="error-msg" id="e-stock" data-error-for="stock"></p>
+        </div>
+        <div class="campo">
+          <label for="f-stockMinimo">Stock mínimo</label>
+          <input id="f-stockMinimo" name="stockMinimo" type="number" min="0" step="1" aria-describedby="e-stockMinimo">
+          <p class="error-msg" id="e-stockMinimo" data-error-for="stockMinimo"></p>
+        </div>
+        <div class="campo">
+          <label for="f-isbn">ISBN (13 dígitos)</label>
+          <input id="f-isbn" name="isbn" type="text" inputmode="numeric" maxlength="13" aria-describedby="e-isbn">
+          <p class="error-msg" id="e-isbn" data-error-for="isbn"></p>
+        </div>
+        <div class="campo">
+          <label for="f-anioPublicacion">Año de publicación</label>
+          <input id="f-anioPublicacion" name="anioPublicacion" type="number" min="1450" max="2026" step="1" aria-describedby="e-anioPublicacion">
+          <p class="error-msg" id="e-anioPublicacion" data-error-for="anioPublicacion"></p>
+        </div>
+        <div class="campo campo--check">
+          <label><input id="f-activo" name="activo" type="checkbox" checked> Libro activo en el catálogo</label>
+        </div>
+      </div>
+
+      <div class="modal-acciones">
+        <button class="btn btn-secondary" type="button" data-cerrar>Cancelar</button>
+        <button class="btn btn-primary" type="submit">Guardar libro</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
